@@ -1,129 +1,67 @@
 # Objetivo 
 
-Programar una aspiradora de gama baja para que limpie una casa movíendose pseudoaleatoriamente por ella. Con él se logra una navegación pseudoaleatoria que estocásticamente cubre toda la casa, limpiándola.
+Programar una aspiradora de gama baja para que limpie una casa movíendose de forma pseudoaleatoria por ella. Como el robot no consta de ningún tipo de percepción de ubicación, se emplea una máquina de estados finitos (FSM) para gestionar su comportamiento.
 
-# Estados del autómata
+# Estados del robot
 
-El sistema de control está dividido en cuatro estados principales. Cada estado define un comportamiento específico del robot y transiciones claras hacia otros estados en función del tiempo o de eventos de colisión.
+## Estado: SPIRAL
 
-## Estado SPIRAL
-
-El robot avanza en espiral creciente.
-
-La velocidad lineal aumenta gradualmente en cada iteración, mientras que la velocidad angular se mantiene constante.
+El robot avanza en espiral creciente. Esto lo conseguimos aumentando la velocidad lineal gradualmente en cada iteración, mientras que la velocidad angular se mantiene constante.
 
 Este patrón permite cubrir progresivamente más área de exploración.
 
-## Transiciones:
+### Transiciones:
 
-Si se supera un tiempo límite predefinido, cambia al estado FORWARD.
+- Si se supera un tiempo límite predefinido, cambia al estado FORWARD.
+- Si se detecta una colisión mediante el bumper, cambia al estado BACKWARD.
 
-Si se detecta una colisión mediante el bumper, cambia al estado BACKWARD.
+## Estado: BACKWARD
 
-## Estado BACKWARD
+Tras detectar un choque, el robot retrocede en línea recta durante 1 segundo para alejarse del obstáculo.
 
-Tras detectar un choque, el robot retrocede en línea recta durante un breve periodo de tiempo.
+### Transición:
 
-Esta acción le permite separarse del obstáculo.
+- Pasado 1 segundo, cambia automáticamente al estado TURN.
 
-## Transición:
+## Estado: TURN
 
-Pasado 1 segundo, cambia automáticamente al estado TURN.
+El robot realiza un giro aleatorio.
 
-## Estado TURN
+En la primera iteración del estado se calcula:
+- La dirección del giro (izquierda o derecha) se elige aleatoriamente.
+- La duración del giro también es seleccionada de manera aleatoria dentro de un rango definido de tiempo.
 
-El robot realiza un giro aleatorio:
+Con esto conseguimos el movimiento pseudoaleatorio de la aspiradora.
 
-La dirección del giro (izquierda o derecha) se elige aleatoriamente.
+### Transición:
 
-La duración del giro también es seleccionada de manera aleatoria dentro de un rango definido.
-
-Esta aleatoriedad evita que el robot se quede atrapado en esquinas o patrones repetitivos.
-
-Transición:
-
-Una vez transcurrido el tiempo de giro, cambia al estado FORWARD.
+- Una vez transcurrido el tiempo de giro, cambia al estado FORWARD.
 
 ## Estado FORWARD
 
-El robot avanza en línea recta a velocidad constante.
+El robot avanza en línea recta a velocidad constante. Este estado le permite explorar nuevas áreas tras el giro o la espiral.
 
-Este estado le permite explorar nuevas áreas tras el giro o la espiral.
+### Transiciones:
 
-Transiciones:
+- Si se detecta colisión, cambia al estado BACKWARD.
+- Si transcurre un tiempo suficiente sin incidentes, vuelve al estado SPIRAL para reiniciar el patrón expansivos
 
-Si se detecta colisión, cambia al estado BACKWARD.
+# Problemas
 
-Si transcurre un tiempo suficiente sin incidentes, vuelve al estado SPIRAL para reiniciar el patrón expansivo.
+Durante la realización de la práctica, me enfrenté a diferentes problemas:
+- **Calculo del ángulo:** mi idea principal era calcular un ángulo aleatorio de giro. Después de darle varias vueltas, me di cuenta que haciendo que gire por un tiempo determinado conseguía la misma aleatoriedad y de una forma mucho más sencilla y menos costosa.
 
-Funciones principales
+- **Estado BACKWARD:** en principio miraba a ver si en este estado chocaba, pero no tenía en cuenta que si miraba el valor del bumper justo al cambiar a este estado, me iba a devolver que estaba presionado. Para esto decidí no mirar el estado del bumper y retroceder lentamente durante un segundo, así me alejaba de la pared y no colisionaba con otro objeto.
 
-El código está organizado en funciones que representan comportamientos concretos y utilidades para la gestión de estados.
 
-change_state(new_state)
-
-Reinicia las variables de control y establece un nuevo estado en el autómata.
-Devuelve velocidades lineales y angulares inicializadas a cero, el contador de vuelta y el estado actualizado.
-
-check_crash()
-
-Comprueba el sensor bumper para detectar colisiones.
-Devuelve un valor booleano (True si hay choque, False en caso contrario).
-
-spiral_state(...)
-
-Implementa la lógica del estado SPIRAL.
-Aumenta progresivamente la velocidad lineal y mantiene una velocidad angular fija para trazar una espiral.
-Gestiona la transición hacia FORWARD tras un tiempo límite o hacia BACKWARD si hay colisión.
-
-backward_state(...)
-
-Controla el estado BACKWARD.
-Ordena al robot moverse hacia atrás durante un segundo y después lo envía al estado TURN.
-
-turn_state(...)
-
-Define el comportamiento del estado TURN.
-Selecciona de forma aleatoria una dirección y un tiempo de giro.
-Durante ese tiempo, aplica la velocidad angular correspondiente.
-Finalizado el giro, cambia al estado FORWARD.
-
-forward_state(...)
-
-Gestiona el estado FORWARD.
-Hace que el robot avance en línea recta durante un tiempo fijo.
-Si encuentra una colisión, pasa a BACKWARD.
-Si transcurre el tiempo definido sin incidentes, pasa a SPIRAL.
-
-main()
-
-Es el bucle principal del programa.
-Inicia el sistema en el estado SPIRAL y va ejecutando las funciones correspondientes a cada estado, aplicando las transiciones descritas.
-El bucle se ejecuta de manera indefinida mientras se mantiene la frecuencia de control con Frequency.tick().
-
-Ajustes configurables
-
-Los parámetros principales que se pueden modificar para adaptar el comportamiento del robot son:
-
-Incremento de la velocidad lineal en SPIRAL: determina la rapidez con la que crece el radio de la espiral.
-
-Velocidad angular en SPIRAL: ajusta el grado de curvatura de la espiral.
-
-Duración de los estados:
-
-SPIRAL: tiempo máximo antes de pasar a FORWARD.
-
-BACKWARD: tiempo de retroceso tras un choque.
-
-TURN: rango de segundos para el giro aleatorio.
-
-FORWARD: duración del avance antes de volver a SPIRAL.
-
-Estos valores son fácilmente editables dentro de cada función de estado.
-
-Conclusión
+# Conclusión
 
 Este proyecto muestra cómo un robot móvil puede conseguir un comportamiento autónomo básico con un modelo de control reactivo sencillo.
-Mediante un autómata de estados finitos y un reducido conjunto de reglas, el robot es capaz de explorar, reaccionar ante colisiones y evitar quedar bloqueado.
+Mediante un autómata de estados finitos y un reducido conjunto de reglas, el robot es capaz de explorar, reaccionar ante colisiones y evitar quedar bloqueado. Sin embargo, es muy poco eficiente. Como el robot no sabe donde está, no evita los lugares ya explorados, esto provoca un comportamiento extremadamente extenso y poco práctico.
 
-El enfoque no genera rutas óptimas ni construye un mapa del entorno, pero resulta eficaz en entornos acotados donde lo importante es la reacción inmediata y continua al entorno.
+# Vídeo de prueba
+
+Vídeo de ejemplo para demostrar la ejecución. Representa el funcionamiento del robot durante 12 minutos, para limpiar toda la casa sería necesario un tiempo de ejecución de varias horas.
+
+https://github.com/user-attachments/assets/2b8f4e7a-6ae5-4b7b-aa39-1c49590ebb49
+
