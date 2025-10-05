@@ -49,15 +49,15 @@ El robot avanza en línea recta a velocidad constante. Este estado le permite ex
 # Problemas
 
 Durante la realización de la práctica, me enfrenté a diferentes problemas:
-- **Calculo del ángulo:** mi idea principal era calcular un ángulo aleatorio de giro. Después de darle varias vueltas, me di cuenta que haciendo que gire por un tiempo determinado conseguía la misma aleatoriedad y de una forma mucho más sencilla y menos costosa.
+- **Calculo del ángulo:** inicialmente intenté calcular un ángulo aleatorio de giro, pero me di cuenta que bastaba con establecer un tiempo de giro aleatorio, logrando también el efecto de aleatoriedad de una forma mucho más sencilla y menos costosa.
 
-- **Estado BACKWARD:** en principio miraba a ver si en este estado chocaba, pero no tenía en cuenta que si miraba el valor del bumper justo al cambiar a este estado, me iba a devolver que estaba presionado. Para esto decidí no mirar el estado del bumper y retroceder lentamente durante un segundo, así me alejaba de la pared y no colisionaba con otro objeto.
+- **Estado BACKWARD:** en principio miraba el estado del bumper durante el BAKCWARD, lo que provocaba errores, ya que al cambiar de estado el bumper seguía presionado. La solución fue ignorar el bumper y hacer que el robot retrocediese lentamente durante un segundo. Así se garantizaba que se aleje de la pared y evitar colisiones con otros objeto.
 
 
 # Conclusión
 
 Este proyecto muestra cómo un robot móvil puede conseguir un comportamiento autónomo básico con un modelo de control reactivo sencillo.
-Mediante un autómata de estados finitos y un reducido conjunto de reglas, el robot es capaz de explorar, reaccionar ante colisiones y evitar quedar bloqueado. Sin embargo, es muy poco eficiente. Como el robot no sabe donde está, no evita los lugares ya explorados, esto provoca un comportamiento extremadamente extenso y poco práctico.
+Mediante un autómata de estados finitos y un reducido conjunto de reglas, el robot es capaz de explorar, reaccionar ante colisiones y evitar quedar bloqueado. Sin embargo, es muy poco eficiente. Como el robot no sabe donde está, no evita las zonas ya exploradas, esto provoca un comportamiento extremadamente extenso y poco práctico.
 
 # Vídeo de prueba
 
