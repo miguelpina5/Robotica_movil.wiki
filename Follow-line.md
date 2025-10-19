@@ -1,67 +1,30 @@
 # Objetivo 
 
-Programar una aspiradora de gama baja para que limpie una casa movíendose de forma pseudoaleatoria por ella. Como el robot no consta de ningún tipo de percepción de ubicación, se emplea una máquina de estados finitos (FSM) para gestionar su comportamiento.
+Programar un coche de Fórmula 1, equipado con una cámara frontal, para que recorra un circuito de carreras que tiene una línea roja en el medio de la pista. Se programará uno o varios controladores PID para gobernar la velocidad lineal del coche (V) y la velocidad angular (W).
 
-# Estados del robot
-
-## Estado: SPIRAL
-
-El robot avanza en espiral creciente. Esto lo conseguimos aumentando la velocidad lineal gradualmente en cada iteración, mientras que la velocidad angular se mantiene constante.
-
-Este patrón permite cubrir progresivamente más área de exploración.
-
-### Transiciones:
-
-- Si se supera un tiempo límite predefinido, cambia al estado FORWARD.
-- Si se detecta una colisión mediante el bumper, cambia al estado BACKWARD.
-
-## Estado: BACKWARD
-
-Tras detectar un choque, el robot retrocede en línea recta durante 1 segundo para alejarse del obstáculo.
-
-### Transición:
-
-- Pasado 1 segundo, cambia automáticamente al estado TURN.
-
-## Estado: TURN
-
-El robot realiza un giro aleatorio.
-
-En la primera iteración del estado se calcula:
-- La dirección del giro (izquierda o derecha) se elige aleatoriamente.
-- La duración del giro también es seleccionada de manera aleatoria dentro de un rango definido de tiempo.
-
-Con esto conseguimos el movimiento pseudoaleatorio de la aspiradora.
-
-### Transición:
-
-- Una vez transcurrido el tiempo de giro, cambia al estado FORWARD.
-
-## Estado FORWARD
-
-El robot avanza en línea recta a velocidad constante. Este estado le permite explorar nuevas áreas tras el giro o la espiral.
-
-### Transiciones:
-
-- Si se detecta colisión, cambia al estado BACKWARD.
-- Si transcurre un tiempo suficiente sin incidentes, vuelve al estado SPIRAL para reiniciar el patrón expansivos
 
 # Problemas
 
 Durante la realización de la práctica, me enfrenté a diferentes problemas:
-- **Calculo del ángulo:** inicialmente intenté calcular un ángulo aleatorio de giro, pero me di cuenta que bastaba con establecer un tiempo de giro aleatorio, logrando también el efecto de aleatoriedad de una forma mucho más sencilla y menos costosa.
 
-- **Estado BACKWARD:** en principio miraba el estado del bumper durante el BAKCWARD, lo que provocaba errores, ya que al cambiar de estado el bumper seguía presionado. La solución fue ignorar el bumper y hacer que el robot retrocediese lentamente durante un segundo. Así se garantizaba que se aleje de la pared y evitar colisiones con otros objeto.
+- **Oscilaciones:** al principio, no conseguía estabilizar el coche y que fuese rápido al mismo tiempo. El error lo calculaba con respecto a un punto de la línea cercana al coche. Después de varios días y pruebas, llegué a la conclusión de que si calculaba el error con un punto más alejado, el coche se anticipaba a la situación y actuaba mucho más rápido. Con este nuevo método conseguí una gran diferencia en la estabilidad del coche y, al mismo tiempo, incrementar bastante la velocidad.
+
+- **Detección de curvas y rectas:** después de conseguir que el coche fuese con pocas oscilaciones, me faltaba más velocidad. Al detectar diferentes tipos de línea, podía dar más velocidad en las rectas y menos en las curvas, consiguiendo así estabilidad y rapidez. Esto lo conseguí mirando dos puntos diferentes: uno cercano al coche y el otro al final de la línea. Después diferencié entre curvas cerradas y abiertas para dar aún más velocidad. Al principio fue un poco lioso tener que diferenciar cada una teniendo en cuenta el error, pero al terminarlo, se nota mucho la diferencia.
+
+- **Ruido:** muchas veces, estando en un tipo de línea, detectaba otra por el valor del error. Para solucionarlo, introduje una variable que guardaba la cantidad de veces que se había detectado una línea, evitando así el ruido y asegurándome de estar en la línea correcta.
+
+- **PID:** tener un solo PID hacía que el coche fuese muy lento, porque el término proporcional debía ser elevado en curvas y menor en rectas. Al usar solo uno no se conseguía mucha estabilidad. En cambio, cuando añadí tres controladores (uno para cada tipo de línea) tuve más libertad para regular la oscilación del coche dependiendo de la situación en la que estuviese.
 
 
 # Conclusión
 
-Este proyecto muestra cómo un robot móvil puede conseguir un comportamiento autónomo básico con un modelo de control reactivo sencillo.
-Mediante un autómata de estados finitos y un reducido conjunto de reglas, el robot es capaz de explorar, reaccionar ante colisiones y evitar quedar bloqueado. Sin embargo, es muy poco eficiente. Como el robot no sabe donde está, no evita las zonas ya exploradas, esto provoca un comportamiento extremadamente extenso y poco práctico.
+Este proyecto ha sido muy divertido y estresante. Al principio me costó bastante, pero en cuanto fui entendiendo mejor el funcionamiento del coche, el control mejoró mucho, consiguiendo un comportamiento rápido y estable. En las curvas se suele desviar un poco debido a la alta velocidad en las rectas, pero el coche consigue corregir rápidamente el error con apenas oscilaciones.
+
 
 # Vídeo de prueba
 
-Vídeo de ejemplo para demostrar la ejecución. Representa el funcionamiento del robot durante 12 minutos, para limpiar toda la casa sería necesario un tiempo de ejecución de varias horas.
+Vídeo de ejemplo para demostrar la ejecución del F1 en el circuito simple.
 
-https://github.com/user-attachments/assets/2b8f4e7a-6ae5-4b7b-aa39-1c49590ebb49
+https://github.com/user-attachments/assets/1c0cb50a-bc60-4307-bfac-b9d044dbd7de
+
 
