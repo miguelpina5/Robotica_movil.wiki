@@ -26,7 +26,7 @@ Personalmente, me ha gustado mucho la práctica, ya que representa una situació
 Vídeo de ejemplo demostrando la ejecución del programa.
 En él se observa cómo el robot llega al primer destino y espera a que se seleccione otro. Durante el segundo recorrido, se cambia el destino a mitad de camino y el robot vuelve a realizar el algoritmo desde su posición actual.
 
-El vídeo esta x2 para ver todo el funcionamiento más rápido
+El vídeo esta x2 para ver todo el funcionamiento más rápido.
 
 
 https://github.com/user-attachments/assets/3203a891-ed96-44e6-ae39-52e0c3bfa621
